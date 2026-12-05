@@ -1,0 +1,45 @@
+Project tea_shop_star {
+  database_type: 'PostgreSQL'
+  Note: 'По одной строке на товарную позицию оплаченного или отгруженного заказа.'
+}
+
+Table tea_dw.fact_sales {
+  order_id bigint [not null, note: 'Номер заказа в базе магазина']
+  product_id bigint [not null]
+  customer_id bigint [not null]
+  order_date date [not null, note: 'Дата оформления заказа в UTC']
+  quantity integer [not null, note: 'Больше нуля']
+  unit_price numeric(12,2) [not null, note: 'Цена упаковки при покупке']
+  line_revenue numeric [not null, note: 'Выручка по позиции: quantity * unit_price']
+
+  indexes {
+    (order_id, product_id) [pk]
+  }
+}
+
+Table tea_dw.dim_date {
+  calendar_date date [pk]
+  year_no integer [not null]
+  quarter_no smallint [not null, note: 'От 1 до 4']
+  month_no smallint [not null, note: 'От 1 до 12']
+  day_of_month smallint [not null, note: 'От 1 до 31']
+  iso_day_of_week smallint [not null, note: 'От 1 для понедельника до 7 для воскресенья']
+}
+
+Table tea_dw.dim_customer {
+  customer_id bigint [pk]
+  full_name text [not null]
+  city text [not null]
+}
+
+Table tea_dw.dim_product {
+  product_id bigint [pk]
+  sku text [not null, unique]
+  product_name text [not null]
+  category_name text [not null]
+  brand_name text [not null]
+}
+
+Ref: tea_dw.fact_sales.order_date > tea_dw.dim_date.calendar_date
+Ref: tea_dw.fact_sales.customer_id > tea_dw.dim_customer.customer_id
+Ref: tea_dw.fact_sales.product_id > tea_dw.dim_product.product_id
