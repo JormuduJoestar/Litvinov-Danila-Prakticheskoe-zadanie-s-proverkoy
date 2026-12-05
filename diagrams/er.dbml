@@ -1,0 +1,110 @@
+Project tea_shop {
+  database_type: 'PostgreSQL'
+  Note: 'Интернет-магазин чая. Для продаж берём дату заказа по UTC и статусы paid и shipped.'
+}
+
+Table tea_shop.customers {
+  customer_id bigint [pk, increment, not null]
+  full_name text [not null]
+  email text [not null, unique]
+  city text [not null]
+
+  checks {
+    `full_name ~ '[^[:space:]]'` [name: 'customers_name_not_empty']
+    `city ~ '[^[:space:]]'` [name: 'customers_city_not_empty']
+    `email = lower(email) AND email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'` [name: 'customers_email_format']
+  }
+}
+
+Table tea_shop.categories {
+  category_id bigint [pk, increment, not null]
+  name text [not null, unique]
+
+  checks {
+    `name ~ '[^[:space:]]' AND name = btrim(name)` [name: 'categories_name_format']
+  }
+}
+
+Table tea_shop.brands {
+  brand_id bigint [pk, increment, not null]
+  name text [not null, unique]
+
+  checks {
+    `name ~ '[^[:space:]]' AND name = btrim(name)` [name: 'brands_name_format']
+  }
+}
+
+Table tea_shop.products {
+  product_id bigint [pk, increment, not null]
+  sku text [not null, unique]
+  name text [not null]
+  category_id bigint [not null]
+  brand_id bigint [not null]
+  current_price numeric(12,2) [not null, note: 'Текущая цена каталога в рублях']
+
+  checks {
+    `name ~ '[^[:space:]]'` [name: 'products_name_not_empty']
+    `sku ~ '^[A-Z0-9]+(-[A-Z0-9]+)*$'` [name: 'products_sku_format']
+    `current_price BETWEEN 0.01 AND 9999999999.99` [name: 'products_price_positive']
+  }
+}
+
+Table tea_shop.order_statuses {
+  status_code text [pk, not null]
+  name text [not null, unique]
+
+  checks {
+    `status_code ~ '^[a-z][a-z_]*$'` [name: 'order_statuses_code_format']
+    `name ~ '[^[:space:]]' AND name = btrim(name)` [name: 'order_statuses_name_format']
+  }
+}
+
+Table tea_shop.orders {
+  order_id bigint [pk, increment, not null]
+  customer_id bigint [not null]
+  status_code text [not null]
+  ordered_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  checks {
+    `isfinite(ordered_at)` [name: 'orders_ordered_at_finite']
+  }
+}
+
+Table tea_shop.order_items {
+  order_id bigint [not null]
+  product_id bigint [not null]
+  quantity integer [not null]
+  unit_price numeric(12,2) [not null, note: 'Цена упаковки при покупке в рублях']
+
+  indexes {
+    (order_id, product_id) [pk]
+  }
+
+  checks {
+    `quantity > 0` [name: 'order_items_quantity_positive']
+    `unit_price BETWEEN 0.01 AND 9999999999.99` [name: 'order_items_price_positive']
+  }
+}
+
+Table tea_shop.payments {
+  order_id bigint [pk, not null]
+  paid_at timestamptz [not null]
+  amount numeric(14,2) [not null, note: 'Сумма успешного платежа в рублях']
+  method text [not null]
+
+  checks {
+    `isfinite(paid_at)` [name: 'payments_paid_at_finite']
+    `amount BETWEEN 0.01 AND 999999999999.99` [name: 'payments_amount_positive']
+    `method IN ('card', 'sbp', 'bank_transfer')` [name: 'payments_method_allowed']
+  }
+
+  Note: 'У заказа может быть одна успешная оплата.'
+}
+
+Ref products_category_id_fkey: tea_shop.products.category_id > tea_shop.categories.category_id
+Ref products_brand_id_fkey: tea_shop.products.brand_id > tea_shop.brands.brand_id
+Ref orders_customer_id_fkey: tea_shop.orders.customer_id > tea_shop.customers.customer_id
+Ref orders_status_code_fkey: tea_shop.orders.status_code > tea_shop.order_statuses.status_code
+Ref order_items_order_id_fkey: tea_shop.order_items.order_id > tea_shop.orders.order_id
+Ref order_items_product_id_fkey: tea_shop.order_items.product_id > tea_shop.products.product_id
+Ref payments_order_id_fkey: tea_shop.orders.order_id - tea_shop.payments.order_id
