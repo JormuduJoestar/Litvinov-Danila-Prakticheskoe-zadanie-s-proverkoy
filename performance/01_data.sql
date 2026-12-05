@@ -1,4 +1,4 @@
--- Большой набор для замера. Запускать в отдельной базе после 01_schema.sql.
+-- Данные для замера EXPLAIN ANALYZE.
 BEGIN;
 
 INSERT INTO tea_shop.order_statuses (status_code, name)
