@@ -1,0 +1,7 @@
+{
+  "runs_per_phase": 7,
+  "baseline_median_ms": 189.454,
+  "indexed_median_ms": 153.93,
+  "index_size_bytes": 5693440,
+  "results_equal": true
+}
