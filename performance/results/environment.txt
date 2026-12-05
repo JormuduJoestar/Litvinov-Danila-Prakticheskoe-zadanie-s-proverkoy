@@ -1,0 +1,13 @@
+PostgreSQL 17.7 on x86_64-windows, compiled by msvc-19.44.35219, 64-bit
+block_size=8192
+jit=on
+max_parallel_workers_per_gather=2
+random_page_cost=4
+seq_page_cost=1
+shared_buffers=16384
+work_mem=4096
+orders=240000
+order_items=720000
+products=1200
+payments=180000
+november_sales_orders=3700
