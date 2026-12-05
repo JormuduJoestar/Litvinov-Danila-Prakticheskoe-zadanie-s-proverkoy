@@ -1,4 +1,4 @@
--- Пересобираем витрину по одному снимку таблиц магазина.
+-- Полное обновление витрины из одного снимка исходных таблиц.
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 
 TRUNCATE TABLE
@@ -50,7 +50,7 @@ FROM tea_shop.order_items AS item
 INNER JOIN tea_shop.orders AS orders ON orders.order_id = item.order_id
 WHERE orders.status_code IN ('paid', 'shipped');
 
--- Проверяем число позиций, количество упаковок и сумму перед COMMIT.
+-- Перед COMMIT итоги сверяются с исходными продажами.
 DO $$
 BEGIN
     IF EXISTS (

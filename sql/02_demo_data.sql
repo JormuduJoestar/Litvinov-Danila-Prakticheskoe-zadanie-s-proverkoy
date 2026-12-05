@@ -1,4 +1,3 @@
--- Примеры заказов для базы, созданной через 01_schema.sql.
 BEGIN;
 
 INSERT INTO tea_shop.customers (customer_id, full_name, email, city)
@@ -39,7 +38,7 @@ INSERT INTO tea_shop.order_statuses (status_code, name) VALUES
     ('shipped',   'Отправлен'),
     ('cancelled', 'Отменён');
 
--- Заказы 101, 102, 108 и 109 помогают проверить границы ноября по UTC.
+-- Заказы 101, 102, 108 и 109 оформлены около границ ноября по UTC.
 -- У заказов 106 и 107 один покупатель и одно время оформления.
 INSERT INTO tea_shop.orders (order_id, customer_id, status_code, ordered_at)
 OVERRIDING SYSTEM VALUE VALUES
@@ -77,7 +76,7 @@ INSERT INTO tea_shop.payments (order_id, paid_at, amount, method) VALUES
     (109, '2026-12-01 00:05:00+00', 1680.00, 'card'),
     (110, '2026-11-26 12:09:00+00', 1860.00, 'sbp');
 
--- Ключи в примерах заданы вручную. Сдвигаем счётчики для следующих записей.
+-- Счётчики ID начинаются после явно заданных ключей.
 ALTER TABLE tea_shop.customers  ALTER COLUMN customer_id RESTART WITH 6;
 ALTER TABLE tea_shop.categories ALTER COLUMN category_id RESTART WITH 5;
 ALTER TABLE tea_shop.brands     ALTER COLUMN brand_id    RESTART WITH 4;
