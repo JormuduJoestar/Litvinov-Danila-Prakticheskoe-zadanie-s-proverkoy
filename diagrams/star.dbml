@@ -1,16 +1,15 @@
 Project tea_shop_star {
   database_type: 'PostgreSQL'
-  Note: 'По одной строке на товарную позицию оплаченного или отгруженного заказа.'
 }
 
 Table tea_dw.fact_sales {
-  order_id bigint [not null, note: 'Номер заказа в базе магазина']
+  order_id bigint [not null]
   product_id bigint [not null]
   customer_id bigint [not null]
-  order_date date [not null, note: 'Дата оформления заказа в UTC']
-  quantity integer [not null, note: 'Больше нуля']
-  unit_price numeric(12,2) [not null, note: 'Цена упаковки при покупке']
-  line_revenue numeric [not null, note: 'Выручка по позиции: quantity * unit_price']
+  order_date date [not null]
+  quantity integer [not null]
+  unit_price numeric(12,2) [not null]
+  line_revenue numeric [not null]
 
   indexes {
     (order_id, product_id) [pk]
@@ -20,10 +19,10 @@ Table tea_dw.fact_sales {
 Table tea_dw.dim_date {
   calendar_date date [pk]
   year_no integer [not null]
-  quarter_no smallint [not null, note: 'От 1 до 4']
-  month_no smallint [not null, note: 'От 1 до 12']
-  day_of_month smallint [not null, note: 'От 1 до 31']
-  iso_day_of_week smallint [not null, note: 'От 1 для понедельника до 7 для воскресенья']
+  quarter_no smallint [not null]
+  month_no smallint [not null]
+  day_of_month smallint [not null]
+  iso_day_of_week smallint [not null]
 }
 
 Table tea_dw.dim_customer {

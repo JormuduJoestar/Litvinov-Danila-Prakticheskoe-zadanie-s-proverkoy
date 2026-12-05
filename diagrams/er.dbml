@@ -1,6 +1,5 @@
 Project tea_shop {
   database_type: 'PostgreSQL'
-  Note: 'Интернет-магазин чая. Для продаж берём дату заказа по UTC и статусы paid и shipped.'
 }
 
 Table tea_shop.customers {
@@ -40,7 +39,7 @@ Table tea_shop.products {
   name text [not null]
   category_id bigint [not null]
   brand_id bigint [not null]
-  current_price numeric(12,2) [not null, note: 'Текущая цена каталога в рублях']
+  current_price numeric(12,2) [not null]
 
   checks {
     `name ~ '[^[:space:]]'` [name: 'products_name_not_empty']
@@ -74,7 +73,7 @@ Table tea_shop.order_items {
   order_id bigint [not null]
   product_id bigint [not null]
   quantity integer [not null]
-  unit_price numeric(12,2) [not null, note: 'Цена упаковки при покупке в рублях']
+  unit_price numeric(12,2) [not null]
 
   indexes {
     (order_id, product_id) [pk]
@@ -89,7 +88,7 @@ Table tea_shop.order_items {
 Table tea_shop.payments {
   order_id bigint [pk, not null]
   paid_at timestamptz [not null]
-  amount numeric(14,2) [not null, note: 'Сумма успешного платежа в рублях']
+  amount numeric(14,2) [not null]
   method text [not null]
 
   checks {
@@ -97,8 +96,6 @@ Table tea_shop.payments {
     `amount BETWEEN 0.01 AND 999999999999.99` [name: 'payments_amount_positive']
     `method IN ('card', 'sbp', 'bank_transfer')` [name: 'payments_method_allowed']
   }
-
-  Note: 'У заказа может быть одна успешная оплата.'
 }
 
 Ref products_category_id_fkey: tea_shop.products.category_id > tea_shop.categories.category_id
