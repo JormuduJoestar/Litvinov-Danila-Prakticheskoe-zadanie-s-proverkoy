@@ -1,5 +1,3 @@
--- Список заказов с покупателем, статусом и оплатой.
--- Заказ без платежа остаётся в списке. Поля оплаты будут NULL.
 SELECT
     orders.order_id,
     orders.ordered_at AT TIME ZONE 'UTC' AS ordered_at_utc,

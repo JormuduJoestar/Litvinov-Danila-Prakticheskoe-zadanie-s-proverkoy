@@ -1,5 +1,3 @@
--- Пять товаров с наибольшей выручкой за ноябрь 2026 года.
--- Период считаем по дате оформления заказа в UTC.
 WITH november_orders AS (
     SELECT order_id
     FROM tea_shop.orders

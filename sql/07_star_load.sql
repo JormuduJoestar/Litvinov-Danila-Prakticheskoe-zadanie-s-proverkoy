@@ -1,4 +1,3 @@
--- Полное обновление витрины из одного снимка исходных таблиц.
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 
 TRUNCATE TABLE
@@ -50,7 +49,6 @@ FROM tea_shop.order_items AS item
 INNER JOIN tea_shop.orders AS orders ON orders.order_id = item.order_id
 WHERE orders.status_code IN ('paid', 'shipped');
 
--- Перед COMMIT итоги сверяются с исходными продажами.
 DO $$
 BEGIN
     IF EXISTS (
@@ -69,7 +67,6 @@ $$;
 
 COMMIT;
 
--- Пример отчёта по продажам за месяц в разрезе категорий.
 SELECT
     calendar.year_no,
     calendar.month_no,
