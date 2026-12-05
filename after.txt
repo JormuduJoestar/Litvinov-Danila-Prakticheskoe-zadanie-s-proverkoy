@@ -1,0 +1,49 @@
+Limit  (cost=12611.71..12611.72 rows=5 width=75) (actual rows=5 loops=1)
+  Buffers: shared hit=5553
+  ->  Sort  (cost=12611.71..12614.71 rows=1200 width=75) (actual rows=5 loops=1)
+        Sort Key: (sum(((item.quantity)::numeric * item.unit_price))) DESC, item.product_id
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=5553
+        ->  Merge Join  (cost=12178.76..12591.78 rows=1200 width=75) (actual rows=1187 loops=1)
+              Merge Cond: (item.product_id = product.product_id)
+              Buffers: shared hit=5550
+              ->  Finalize GroupAggregate  (cost=12178.48..12503.50 rows=1200 width=56) (actual rows=1187 loops=1)
+                    Group Key: item.product_id
+                    Buffers: shared hit=5532
+                    ->  Gather Merge  (cost=12178.48..12458.50 rows=2400 width=56) (actual rows=3056 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=5532
+                          ->  Sort  (cost=11178.46..11181.46 rows=1200 width=56) (actual rows=1019 loops=3)
+                                Sort Key: item.product_id
+                                Sort Method: quicksort  Memory: 163kB
+                                Buffers: shared hit=5532
+                                Worker 0:  Sort Method: quicksort  Memory: 127kB
+                                Worker 1:  Sort Method: quicksort  Memory: 124kB
+                                ->  Partial HashAggregate  (cost=11102.09..11117.09 rows=1200 width=56) (actual rows=1019 loops=3)
+                                      Group Key: item.product_id
+                                      Batches: 1  Memory Usage: 577kB
+                                      Buffers: shared hit=5516
+                                      Worker 0:  Batches: 1  Memory Usage: 577kB
+                                      Worker 1:  Batches: 1  Memory Usage: 577kB
+                                      ->  Parallel Hash Join  (cost=1953.35..11035.86 rows=4415 width=17) (actual rows=3700 loops=3)
+                                            Hash Cond: (item.order_id = orders.order_id)
+                                            Buffers: shared hit=5516
+                                            ->  Parallel Seq Scan on order_items item  (cost=0.00..8295.00 rows=300000 width=25) (actual rows=240000 loops=3)
+                                                  Buffers: shared hit=5295
+                                            ->  Parallel Hash  (cost=1927.38..1927.38 rows=2078 width=8) (actual rows=1233 loops=3)
+                                                  Buckets: 4096  Batches: 1  Memory Usage: 192kB
+                                                  Buffers: shared hit=215
+                                                  ->  Parallel Bitmap Heap Scan on orders  (cost=92.62..1927.38 rows=2078 width=8) (actual rows=3700 loops=1)
+                                                        Recheck Cond: ((ordered_at >= '2026-10-31 17:00:00-07'::timestamp with time zone) AND (ordered_at < '2026-11-30 16:00:00-08'::timestamp with time zone) AND (status_code = ANY ('{paid,shipped}'::text[])))
+                                                        Heap Blocks: exact=197
+                                                        Buffers: shared hit=215
+                                                        ->  Bitmap Index Scan on orders_sale_date_idx  (cost=0.00..91.74 rows=3532 width=0) (actual rows=3700 loops=1)
+                                                              Index Cond: ((ordered_at >= '2026-10-31 17:00:00-07'::timestamp with time zone) AND (ordered_at < '2026-11-30 16:00:00-08'::timestamp with time zone))
+                                                              Buffers: shared hit=18
+              ->  Index Scan using products_pkey on products product  (cost=0.28..58.28 rows=1200 width=27) (actual rows=1200 loops=1)
+                    Buffers: shared hit=18
+Planning:
+  Buffers: shared hit=318
+Planning Time: 3.651 ms
+Execution Time: 153.930 ms
