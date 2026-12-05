@@ -1,4 +1,3 @@
--- Данные для замера EXPLAIN ANALYZE.
 BEGIN;
 
 INSERT INTO tea_shop.order_statuses (status_code, name)
@@ -58,4 +57,3 @@ COMMIT;
 ANALYZE tea_shop.orders;
 ANALYZE tea_shop.order_items;
 ANALYZE tea_shop.products;
-

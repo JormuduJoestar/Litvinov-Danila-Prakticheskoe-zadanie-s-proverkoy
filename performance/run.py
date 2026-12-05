@@ -63,7 +63,6 @@ def main():
     samples = []
 
     def measure(phase):
-        # Первый запуск прогревает кеш и не входит в замеры.
         query(EXPLAIN + sql)
         phase_samples = []
         for run in range(1, RUNS + 1):
